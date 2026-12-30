@@ -7,6 +7,24 @@ CARDS = [
 ]
 
 
+def ask_card_index(prompt, revealed, allow_redeem=False):
+    while True:
+        raw = input(prompt).strip()
+        if allow_redeem and raw == "0":
+            return -1
+        if not raw.isdigit():
+            print("請輸入有效數字。")
+            continue
+        idx = int(raw) - 1
+        if idx < 0 or idx >= len(revealed):
+            print(f"請輸入 1 到 {len(revealed)} 之間的編號。")
+            continue
+        if revealed[idx]:
+            print("這張牌已經翻開，請選其他牌。")
+            continue
+        return idx
+
+
 def build_story(pairs, revealed):
     seen = []
     for i, (_, alt) in enumerate(pairs):
@@ -34,8 +52,11 @@ def main():
             print(label, end="  ")
         print(f"\n分數：{score}（輸入 0 可扣 2 分翻開一張牌）")
 
-        raw_a = input("選擇第一張牌編號（1-6，或 0 兌換）：").strip()
-        if raw_a == "0":
+        a = ask_card_index("選擇第一張牌編號（1-6，或 0 兌換）：", revealed, allow_redeem=True)
+        if a == -1:
+            if score < 2:
+                print("分數不足 2 分，無法兌換。")
+                continue
             score -= 2
             hidden = [i for i, ok in enumerate(revealed) if not ok]
             pick = hidden[0]
@@ -44,8 +65,10 @@ def main():
             print(f"已兌換翻開第 {pick + 1} 張：{pairs[pick][1]}")
             continue
 
-        a = int(raw_a) - 1
-        b = int(input("選擇第二張牌編號（1-6）：")) - 1
+        b = ask_card_index("選擇第二張牌編號（1-6）：", revealed, allow_redeem=False)
+        if a == b:
+            print("不能選擇同一張牌，請重新開始本回合。")
+            continue
 
         if pairs[a][0] == pairs[b][0]:
             revealed[a] = revealed[b] = True

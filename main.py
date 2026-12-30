@@ -8,25 +8,32 @@ CARDS = [
 
 
 def main():
-    deck = [c[0] for c in CARDS] * 2
-    random.shuffle(deck)
-    revealed = [False] * len(deck)
+    pairs = CARDS * 2
+    random.shuffle(pairs)
+    revealed = [False] * len(pairs)
+    shifted = [False] * len(pairs)
     score = 10
 
     while not all(revealed):
         print("\n目前牌面：", end=" ")
-        for i, ok in enumerate(revealed):
-            label = deck[i] if ok else f"[{i + 1}]"
+        for i, (base, alt) in enumerate(pairs):
+            if not revealed[i]:
+                label = f"[{i + 1}]"
+            elif shifted[i]:
+                label = f"【{alt}】"
+            else:
+                label = f"【{base}】"
             print(label, end="  ")
         print(f"\n分數：{score}")
 
         a = int(input("選擇第一張牌編號（1-6）：")) - 1
         b = int(input("選擇第二張牌編號（1-6）：")) - 1
 
-        if deck[a] == deck[b]:
+        if pairs[a][0] == pairs[b][0]:
             revealed[a] = revealed[b] = True
+            shifted[a] = shifted[b] = True
             score += 3
-            print("配對成功！+3 分")
+            print("配對成功！畫面轉場 +3 分")
         else:
             score -= 1
             print("配對失敗！-1 分")

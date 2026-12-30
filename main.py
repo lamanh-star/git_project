@@ -7,6 +7,14 @@ CARDS = [
 ]
 
 
+def build_story(pairs, revealed):
+    seen = []
+    for i, (_, alt) in enumerate(pairs):
+        if revealed[i] and alt not in seen:
+            seen.append(alt)
+    return " — ".join(seen)
+
+
 def main():
     pairs = CARDS * 2
     random.shuffle(pairs)
@@ -24,9 +32,19 @@ def main():
             else:
                 label = f"【{base}】"
             print(label, end="  ")
-        print(f"\n分數：{score}")
+        print(f"\n分數：{score}（輸入 0 可扣 2 分翻開一張牌）")
 
-        a = int(input("選擇第一張牌編號（1-6）：")) - 1
+        raw_a = input("選擇第一張牌編號（1-6，或 0 兌換）：").strip()
+        if raw_a == "0":
+            score -= 2
+            hidden = [i for i, ok in enumerate(revealed) if not ok]
+            pick = hidden[0]
+            revealed[pick] = True
+            shifted[pick] = True
+            print(f"已兌換翻開第 {pick + 1} 張：{pairs[pick][1]}")
+            continue
+
+        a = int(raw_a) - 1
         b = int(input("選擇第二張牌編號（1-6）：")) - 1
 
         if pairs[a][0] == pairs[b][0]:
@@ -38,7 +56,9 @@ def main():
             score -= 1
             print("配對失敗！-1 分")
 
-    print(f"\n完成！最終分數：{score}")
+    story = build_story(pairs, revealed)
+    print(f"\n故事分鏡：{story}")
+    print(f"最終分數：{score}")
 
 
 if __name__ == "__main__":
